@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Solicitação de Materiais de Estoque - Instituto Vida</title>
+<style>
+  * { box-sizing: border-box; }
+  :root { color-scheme: light; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    line-height: 1.45;
+    background: #f3f4f6;
+    color: #111827;
+  }
+  input, select, textarea, button { font-family: inherit; }
+  [hidden] { display: none !important; }
+  h1, h2, h3, p { margin: 0; }
+
+  .largura { width: 100%; max-width: 980px; margin: 0 auto; }
+  header { background: #0f766e; color: #fff; padding: 20px 16px; }
+  main { padding: 16px; }
+  .bloco { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  .bloco > h2 { margin-bottom: 12px; }
+  .suave { color: #4b5563; }
+
+  .alerta { background: #fffbeb; border: 1px solid #f59e0b; border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; }
+
+  .campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .campo { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .campo.inteiro { grid-column: 1 / -1; }
+  .campo label { font-weight: 600; }
+  input[type="text"], input[type="date"], input[type="search"], input[type="url"], select, textarea {
+    width: 100%; min-height: 42px; padding: 8px 10px;
+    border: 1px solid #d1d5db; border-radius: 8px; background: #fff; color: #111827;
+  }
+  textarea { min-height: 72px; resize: vertical; }
+  input[type="text"][readonly], input[type="date"][readonly] { background: #f3f4f6; }
+  .agenda { border: 1px solid; border-radius: 8px; padding: 10px 12px; font-weight: 600; }
+  .agenda.liberado { background: #f0fdfa; border-color: #0d9488; }
+  .agenda.bloqueado { background: #fffbeb; border-color: #f59e0b; }
+  summary { cursor: pointer; font-weight: 600; }
+  #calendario { width: 100%; border-collapse: collapse; margin: 8px 0; }
+  #calendario th, #calendario td { border-bottom: 1px solid #e5e7eb; padding: 6px 8px 6px 0; text-align: left; vertical-align: top; }
+  :focus-visible { outline: 3px solid #2dd4bf; outline-offset: 1px; }
+  [aria-invalid="true"] { border-color: #b91c1c !important; background: #fef2f2 !important; }
+  .erro { color: #b91c1c; }
+
+  button {
+    cursor: pointer; min-height: 40px; padding: 8px 14px;
+    border: 1px solid #d1d5db; border-radius: 8px; background: #fff; color: #111827;
+  }
+  button:hover { border-color: #0d9488; }
+  button:disabled { cursor: wait; opacity: .65; }
+  button.primario { background: #0f766e; border-color: #0f766e; color: #fff; font-weight: 700; }
+  button.discreto { border-color: transparent; background: transparent; color: #4b5563; text-decoration: underline; }
+
+  .filtros {
+    position: sticky; top: 0; z-index: 5;
+    display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr) auto auto; gap: 10px; align-items: center;
+    box-shadow: 0 4px 10px rgba(17, 24, 39, .06);
+  }
+  .marcador { display: flex; align-items: center; gap: 6px; white-space: nowrap; cursor: pointer; }
+  .marcador input { width: 18px; height: 18px; accent-color: #0f766e; }
+
+  .selecionados { border-color: #5eead4; }
+  .lista-selecionados { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 360px; overflow: auto; }
+  .linha {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center;
+    background: #f0f7ff; border-left: 4px solid #0d9488; border-radius: 8px; padding: 8px 10px;
+  }
+
+  .categoria { margin-bottom: 20px; }
+  .categoria > h3 { margin-bottom: 8px; display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+  .categoria > h3 small { color: #0f766e; font-weight: 600; }
+  .itens { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 8px; }
+  .item {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    background: #fafafa; border: 1px solid #e5e7eb; border-left: 4px solid #e5e7eb; border-radius: 8px; padding: 10px;
+  }
+  .item.selecionado { background: #f0f7ff; border-color: #bfdbfe; border-left-color: #0d9488; }
+  .nome { min-width: 0; overflow-wrap: anywhere; }
+  .nome small { display: block; color: #6b7280; }
+  .selo {
+    display: none; margin-left: 6px; padding: 0 8px; border-radius: 999px;
+    background: #0f766e; color: #fff; font-weight: 600;
+  }
+  .item.selecionado .selo { display: inline-block; }
+
+  .qtd { display: flex; gap: 4px; flex: none; }
+  .qtd button { width: 38px; padding: 0; font-weight: 700; }
+  .qtd input[type="text"] { width: 58px; min-height: 40px; padding: 4px; text-align: center; }
+  .item.selecionado .qtd input[type="text"], .linha .qtd input[type="text"] { border: 2px solid #0d9488; font-weight: 700; }
+
+  .secundarias { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .barra { position: sticky; bottom: 0; z-index: 6; background: #fff; border-top: 1px solid #d1d5db; padding: 10px 16px; }
+  .barra > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .barra .primario { min-width: 170px; min-height: 46px; }
+
+  footer { padding: 8px 16px 16px; text-align: center; }
+
+  dialog { width: calc(100% - 32px); max-width: 500px; border: 0; border-radius: 14px; padding: 20px; box-shadow: 0 20px 50px rgba(0, 0, 0, .3); }
+  dialog::backdrop { background: rgba(17, 24, 39, .55); }
+  dialog h2 { margin-bottom: 10px; }
+  dialog p { margin-bottom: 10px; white-space: pre-line; overflow-wrap: anywhere; }
+  dialog .campo { margin-bottom: 12px; }
+  .acoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+
+  #impressao { display: none; }
+
+  @media (max-width: 700px) {
+    .campos { grid-template-columns: minmax(0, 1fr); }
+    .filtros { position: static; grid-template-columns: minmax(0, 1fr); }
+    .linha { grid-template-columns: minmax(0, 1fr) auto; }
+    .linha .nome { grid-column: 1 / -1; }
+    .qtd input[type="text"] { width: 48px; }
+  }
+
+  @media print {
+    body { background: #fff; }
+    body > *:not(#impressao) { display: none !important; }
+    #impressao { display: block; }
+    #impressao p { margin-top: 4px; white-space: pre-line; }
+    #impressao table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    #impressao th, #impressao td { border: 1px solid #6b7280; padding: 4px 8px; text-align: left; }
+    #impressao tr { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="largura">
+    <p>Instituto Vida</p>
+    <h1>Solicitação de Materiais de Estoque</h1>
+  </div>
+</header>
+
+<main class="largura">
+  <noscript><div class="alerta">Este formulário precisa do JavaScript ativado.</div></noscript>
+
+  <div class="alerta" id="avisoConfig" role="status" hidden>
+    <strong>Envio automático ainda não configurado.</strong>
+    Os pedidos não serão gravados na planilha. Ao clicar em “Enviar Pedido”, você poderá mandar por e-mail.
+  </div>
+
+  <section class="bloco" aria-labelledby="tituloDados">
+    <h2 id="tituloDados">Dados do pedido</h2>
+    <div class="campos">
+      <div class="campo">
+        <label for="solicitante">Nome do solicitante *</label>
+        <input type="text" id="solicitante" maxlength="120" autocomplete="name">
+        <small class="erro" data-erro="solicitante" hidden>Informe seu nome.</small>
+      </div>
+      <div class="campo">
+        <label for="clinica">Clínica / Unidade *</label>
+        <select id="clinica">
+          <option value="">Selecione…</option>
+        </select>
+        <small class="erro" data-erro="clinica" hidden>Selecione a unidade.</small>
+      </div>
+      <div class="campo">
+        <label for="codigo">Código de acesso da unidade *</label>
+        <input type="text" id="codigo" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <small class="erro" data-erro="codigo" hidden>Informe o código da unidade.</small>
+      </div>
+      <div class="campo">
+        <label for="data">Data do pedido (hoje)</label>
+        <input type="date" id="data" readonly>
+      </div>
+      <div class="campo">
+        <label for="entrega">Entrega prevista até</label>
+        <input type="text" id="entrega" readonly placeholder="Depende da unidade e do dia">
+      </div>
+      <div class="campo inteiro agenda" id="agendaStatus" role="status" hidden></div>
+      <details class="campo inteiro">
+        <summary>Ver calendário de pedidos</summary>
+        <table id="calendario"></table>
+        <small class="suave">Cada unidade pede somente na sua data, a cada 2 semanas. Entrega em até 2 dias úteis.</small>
+      </details>
+      <div class="campo inteiro">
+        <label for="observacoes">Observações (opcional)</label>
+        <textarea id="observacoes" maxlength="1000"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloco filtros" aria-label="Filtros dos itens">
+    <input type="search" id="busca" placeholder="Buscar item…" aria-label="Buscar item" autocomplete="off">
+    <select id="filtroCategoria" aria-label="Filtrar por categoria">
+      <option value="">Todas as categorias</option>
+    </select>
+    <label class="marcador"><input type="checkbox" id="soSelecionados"> Só selecionados</label>
+    <button type="button" id="btnExtra">+ Item extra</button>
+  </section>
+
+  <section class="bloco selecionados" aria-labelledby="tituloSelecionados">
+    <h2 id="tituloSelecionados">Itens selecionados neste pedido</h2>
+    <p class="suave" id="nadaSelecionado">Nenhum item selecionado ainda. Informe a quantidade nos itens abaixo.</p>
+    <ul class="lista-selecionados" id="listaSelecionados"></ul>
+    <small class="erro" data-erro="itens" hidden>Selecione pelo menos um item com quantidade maior que zero.</small>
+  </section>
+
+  <section class="bloco" aria-label="Catálogo de itens">
+    <div id="catalogo"></div>
+    <p class="suave" id="semResultados" hidden>Nenhum item encontrado. Ajuste os filtros ou use “+ Item extra”.</p>
+  </section>
+
+  <section class="bloco secundarias" aria-label="Outras ações">
+    <button type="button" id="btnCopiar">Copiar resumo (WhatsApp/E-mail)</button>
+    <button type="button" id="btnCsv">Baixar CSV</button>
+    <button type="button" id="btnImprimir">Imprimir / Salvar PDF</button>
+    <button type="button" id="btnLimpar">Limpar formulário</button>
+  </section>
+</main>
+
+<div class="barra">
+  <div class="largura">
+    <strong id="contador" aria-live="polite">Nenhum item selecionado</strong>
+    <button type="button" class="primario" id="btnEnviar">Enviar Pedido</button>
+  </div>
+</div>
+
+<footer>
+  <button type="button" class="discreto" id="btnConfig"><small>Configurar envio</small></button>
+</footer>
+
+<dialog id="dlgAviso" aria-labelledby="avisoTitulo">
+  <h2 id="avisoTitulo"></h2>
+  <p id="avisoTexto"></p>
+  <div class="acoes" id="avisoAcoes"></div>
+</dialog>
+
+<dialog id="dlgExtra" aria-labelledby="tituloExtra">
+  <form id="formExtra" novalidate>
+    <h2 id="tituloExtra">Adicionar item extra</h2>
+    <div class="campo">
+      <label for="extraNome">Nome do item</label>
+      <input type="text" id="extraNome" maxlength="150">
+    </div>
+    <div class="campo">
+      <label for="extraUnidade">Unidade de medida</label>
+      <select id="extraUnidade">
+        <option>UNID</option>
+        <option>PCT</option>
+        <option>CX</option>
+        <option>RESMA</option>
+        <option>POTE</option>
+        <option>KG</option>
+        <option>L</option>
+      </select>
+    </div>
+    <div class="campo">
+      <label for="extraQtd">Quantidade</label>
+      <input type="text" id="extraQtd" inputmode="numeric" maxlength="5" value="1">
+    </div>
+    <p class="erro" id="extraErro" hidden>Informe o nome e uma quantidade maior que zero.</p>
+    <div class="acoes">
+      <button type="button" id="extraCancelar">Cancelar</button>
+      <button type="submit" class="primario">Adicionar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgConfig" aria-labelledby="tituloConfig">
+  <form id="formConfig" novalidate>
+    <h2 id="tituloConfig">Configurar envio</h2>
+    <p>Cole a URL do App da Web do Google Apps Script (termina em /exec). Ela fica salva somente neste navegador.</p>
+    <div class="campo">
+      <label for="configUrl">URL do App da Web</label>
+      <input type="url" id="configUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+    </div>
+    <p class="erro" id="configErro" hidden></p>
+    <div class="acoes">
+      <button type="button" id="configRemover">Remover URL salva</button>
+      <button type="button" id="configFechar">Fechar</button>
+      <button type="submit" class="primario">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="impressao"></div>
+
+<script>
+"use strict";
+
+/* ===== CONFIGURAÇÃO =====
+   Antes de publicar, cole aqui a URL do App da Web (termina em /exec).
+   Assim o envio funciona para todas as unidades.                        */
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyc5EMnEZEwP1VMVyCKOTuOqowlthDWUQxLyK5BpGGRO0OGss5c2WKpdCrGLoYUOjRT/exec";
+const EMAIL_DESTINO = "institutovidafelix@gmail.com";
+
+/* ===== CALENDÁRIO (mantenha igual ao do apps-script.gs) ===== */
+const INICIO_CICLO = "2026-11-30"; // uma segunda-feira de Semana A
+const DIAS_CICLO = 14;
+/* Postos que podem pedir (código do laboratório) e o dia de cada um,
+   contado a partir da segunda-feira da Semana A.                      */
+const AGENDA = {
+  "001 - LabMedic Redenção": 1,          // Semana A, terça
+  "002 - Baturité": 2,                   // Semana A, quarta
+  "003 - Itapiúna": 0,                   // Semana A, segunda
+  "004 - Ocara": 7,                      // Semana B, segunda
+  "005 - Pacoti": 3,                     // Semana A, quinta
+  "007 - Antônio Diogo": 0,              // Semana A, segunda
+  "008 - Clínica Mais": 1,               // Semana A, terça
+  "009 - Unimed": 7,                     // Semana B, segunda
+  "010 - Acarape": 9,                    // Semana B, quarta
+  "011 - LabMedi Redenção": 8,           // Semana B, terça
+  "012 - Clínica Tavares": 4,            // Semana A, sexta
+  "013 - Amor e Saúde": 10,              // Semana B, quinta
+  "120 - Instituto Vida Felix Health": 11 // Semana B, sexta
+};
+const PRAZO_ENTREGA_DIAS_UTEIS = 2;
+const FERIADOS_ANUAIS = ["01-01", "03-19", "03-25", "04-21", "05-01", "09-07", "10-12", "11-02", "11-15", "11-20", "12-25"];
+const FERIADOS_DATAS = ["2027-03-26", "2028-04-14"]; // Sexta-feira Santa; acrescente os municipais
+
+const CHAVE_URL = "institutoVida.estoque.urlAppsScript";
+const CATEGORIA_EXTRA = "Itens extras";
+
+/* ===== CATÁLOGO: "Nome|UNIDADE" (sem quantidades de estoque) ===== */
+const CATALOGO = {
+  "Copa e Limpeza": [
+    "Copos Descartáveis para Água (150ml/200ml)|PCT",
+    "Copos Descartáveis para Café (50ml)|PCT",
+    "Papel Higiênico Folha Dupla|UNID",
+    "Papel Toalha Interfolhado 100% Celulose|PCT"
+  ],
+  "Descartáveis e EPIs": [
+    "Caixa Perfurocortantes (Descarpack/Descartex)|UNID",
+    "Cateter Nasal Estéril tipo Óculos|UNID",
+    "Coletor de Materiais Perfurocortantes|UNID",
+    "Compressa de Gaze|PCT",
+    "Equipo Macrogotas para Infusão|UNID",
+    "Gaze Hospitalar em Rolo|UNID",
+    "Gaze Hospitalar Estéril|UNID",
+    "Gaze Hospitalar Não Estéril|UNID",
+    "Lençol Descartável Ecológico para Maca|UNID",
+    "Luvas Cirúrgicas Estéreis (Pares)|UNID",
+    "Luvas de Procedimento Látex com Pó (P/M)|CX",
+    "Luvas de Procedimento Nitrílicas Azul (P/M)|CX",
+    "Luvas de Procedimento Vinil sem Pó (P/M)|CX",
+    "Máscara Descartável Tripla Cirúrgica|UNID",
+    "Preservativo Masculino Lubrificado|UNID",
+    "Seringa Descartável 1ml (Insulina) c/ Agulha|UNID",
+    "Seringa Descartável 5ml|UNID",
+    "Seringa Descartável 10ml|UNID",
+    "Seringa Descartável 20ml|UNID",
+    "Seringa Descartável Hipodérmica 5ml|CX",
+    "Seringa Descartável Hipodérmica 10ml|CX",
+    "Touca Descartável Sanfonada Branca|UNID"
+  ],
+  "Equipamentos e Acessórios": [
+    "Aparelho de Pressão Arterial (PA)|UNID",
+    "Bag para Transporte de Material Biológico Congelado|UNID",
+    "Balança Digital de Precisão|UNID",
+    "Bolsa Térmica de Transporte|UNID",
+    "Caixa de Isopor Avulsa|UNID",
+    "Container Primeiros Socorros 3.0L|UNID",
+    "Fita Métrica Antropométrica|UNID",
+    "Pilha Alcalina 9V|UNID",
+    "Pinça Cheron Descartável para Ginecologia|UNID",
+    "Régua de Crescimento / Antropométrica|UNID",
+    "Suporte para Gabinete|UNID",
+    "Tesoura Cirúrgica / Ambulatorial|UNID",
+    "Umidificador de Ar Simples (9x14cm)|UNID"
+  ],
+  "Materiais de Coleta e Exames": [
+    "Adaptador Holder para Coleta a Vácuo|UNID",
+    "Agulha 13x0,30mm (Insulina / Gengival)|CX",
+    "Agulha 22G 1 (25x0,70mm)|UNID",
+    "Agulha 24G x 3/4 (0,55x20mm)|UNID",
+    "Agulha 25x0,60mm / 25x0,06|UNID",
+    "Agulha 30x0,80mm|CX",
+    "Agulha 40x12 / 40x13mm (Aspiração)|CX",
+    "Agulha Coleta a Vácuo (Múltipla)|CX",
+    "Agulha Hipodérmica Descartável|UNID",
+    "Agulha Raquianestesia (Spinal)|UNID",
+    "Algodão Hospitalar Hidrófilo (Rolo / Pacote)|PCT",
+    "Bocal Descartável|PCT",
+    "Cartão de Coleta|UNID",
+    "Cateter Intravenoso Periférico 14G (Gelco)|UNID",
+    "Cateter Intravenoso Periférico 18G|UNID",
+    "Cateter Intravenoso Periférico 20G (Gelco)|UNID",
+    "Cateter Intravenoso Periférico 22G|UNID",
+    "Cateter Intravenoso Periférico 24G (Gelco)|UNID",
+    "Coletor Universal Urina / Fezes 50ml - 80ml|UNID",
+    "Coletor Universal Urina / Fezes Não Estéril|UNID",
+    "Curativo Redondo Pós-Punção|CX",
+    "Escalpe (Scalp) para Punção 23G|UNID",
+    "Escalpe (Scalp) para Punção 25G|UNID",
+    "Escalpe Descartável 21G|UNID",
+    "Escalpe para Infusão Intravenosa|UNID",
+    "Escova Cervical Descartável|UNID",
+    "Esparadrapo Branco Hospitalar|UNID",
+    "Espátula de Ayre de Madeira|UNID",
+    "Espéculo Vaginal Descartável Tamanho P|UNID",
+    "Espéculo Vaginal Descartável Tamanho M|UNID",
+    "Extensor de Infusão Venosa|UNID",
+    "Fita Microporosa Hipoalergênica|UNID",
+    "Garrote Descartável (Fitas cx c/25)|CX",
+    "Garrote Elástico / Flebotomia|UNID",
+    "Infusor Multivias (Torneirinha 3 vias)|UNID",
+    "Inoculador Descartável para Microbiologia|UNID",
+    "Kit Cellprev em Líquido|UNID",
+    "Kit Coleta Citologia Preventiva (Papanicolau)|UNID",
+    "Kit Coleta Toxicológico Queratina|UNID",
+    "Kit FTA Humano|UNID",
+    "Kit Instrumental para DIU Descartável|UNID",
+    "Kit Quantiferon - IGRA Tuberculose|UNID",
+    "Kit Teste de DNA / Paternidade / HC2|UNID",
+    "Lâminas de Bisturi Estéreis|UNID",
+    "Lâminas de Microscopia com Ponta Fosca|CX",
+    "Lâminas de Microscopia Lapidadas|CX",
+    "Lamínulas para Microscopia|PCT",
+    "Lancetas Estéreis de Segurança / Punção|PCT",
+    "Pipeta Amarela Descartável|PCT",
+    "Pipeta Pasteur Descartável|UNID",
+    "Ponteira Gilson para Micropipeta (0-200uL)|PCT",
+    "Porta-Lâminas para Microscopia|UNID",
+    "Swab de Coleta Microbiológica Cary-Blair|UNID",
+    "Swab de Coleta Microbiológica Stuart|UNID",
+    "Teste de Gravidez Rápido HCG|UNID",
+    "Teste do Pezinho (Triagem Neonatal)|UNID",
+    "Tiras Reagentes para Urina|UNID",
+    "Tubo 3,5ml Coagulação Citrato de Sódio 9NC|UNID",
+    "Tubo 4ml / 5ml Hematologia EDTA (K2 / K3)|UNID",
+    "Tubo 5ml Bioquímica / Sorologia Ativador e Gel|UNID",
+    "Tubo 5ml Transporte (Tampa verde claro)|PCT",
+    "Tubo Capilar para Micro-Hematócrito|PCT",
+    "Tubo Coleta a Vácuo sem Aditivo (Tampa Branca/Vermelha)|UNID",
+    "Tubo de Coleta Cortisol Saliva|UNID",
+    "Tubo de Transporte ou Zinco|UNID",
+    "Tubo de Urina 9,5ml DB|UNID",
+    "Tubo de Urina DB|UNID",
+    "Tubo Heparina Sódica (Tampa Verde)|UNID",
+    "Tubo Transporte Fotoprotetor Âmbar|UNID",
+    "Tubo Urina 9,5ml com Ácido Bórico|UNID"
+  ],
+  "Medicamentos e Soluções": [
+    "Álcool 70% Líquido 1L|UNID",
+    "Álcool 70% Líquido Galão 5L|UNID",
+    "Álcool Gel 70% (Frasco / Galão)|UNID",
+    "Ampola Soro Fisiológico 0,9% IV|UNID",
+    "Anestésico Alphacaine (Articaína)|UNID",
+    "Anestésico Xylestesin 2% Injetável|CX",
+    "Betamed Dipropionato + Fosfato Dissódico 1ml|UNID",
+    "Butilbrometo de Escopolamina (Buscopan) 20mg/ml|UNID",
+    "Citrato de Fentanila 5ml|UNID",
+    "Clorexidina 0,2% Solução Aquosa|UNID",
+    "Clorexidina 0,5% Solução Alcoólica|UNID",
+    "Diluente M-53D 20L para Hematologia|UNID",
+    "DIU Mirena (Sistema Intrauterino)|UNID",
+    "Fixador para Esfregaço Citológico|UNID",
+    "Flumazenil 0,1mg/ml Ampola|UNID",
+    "Fosfato Dissódico de Dexametasona 2mg/ml|UNID",
+    "Fosfato Dissódico de Dexametasona 4mg/ml|UNID",
+    "Frasco com Formol 15ml para Biópsia|UNID",
+    "Gel Condutor para Ultrassom (5kg / 5L)|UNID",
+    "Hialuronato de Sódio 20mg/ml|UNID",
+    "Hialuronato de Sódio 25mg/2,5ml|UNID",
+    "Kit Bicarbonato de Sódio 5g|UNID",
+    "Midazolam 1mg/ml Ampola|UNID",
+    "Narcan (Naloxona Cloridrato) 0,4mg/ml|UNID",
+    "Propotil (Propofol) 10mg/ml cx c/5 ampolas|CX",
+    "Propovan (Propofol) 10mg/ml Frasco 20ml|UNID",
+    "Reagente Hematologia Leo Lyse 1|CX",
+    "Reagente Hematologia Leo Lyse 2|CX",
+    "Reagente Hematologia LH Lyse|CX",
+    "Reagentes Lisantes Analisador Hematológico|UNID",
+    "Simeticona Gotas (Luftal)|UNID",
+    "Solução de Soro Fisiológico 0,9% 100ml|UNID",
+    "Xylestesin Spray 10% Tópico 50ml|UNID"
+  ],
+  "Papelaria e Escritório": [
+    "Bobina Térmica 17x40|UNID",
+    "Bobina Térmica Branca 79x40|UNID",
+    "Caneta Esferográfica Azul|UNID",
+    "Caneta Esferográfica Vermelha|UNID",
+    "Caneta Marca-Texto Amarelo|UNID",
+    "Caneta Marca-Texto Rosa|UNID",
+    "Capas de Laudo e Exames - Dra Gabriella|UNID",
+    "Capas de Laudo e Exames - Instituto Vida|PCT",
+    "Cartões de Resultado de Exame - LabMed|UNID",
+    "Chaveiros com Etiquetas para Identificação|PCT",
+    "Clipes Metálicos para Papel|CX",
+    "Clipes Metálicos para Papel ACC (725 un)|CX",
+    "Envelopes para Resultados de Exames C/100|PCT",
+    "Grampeador para Papel|UNID",
+    "Grampos para Grampeador 26/6|CX",
+    "Lápis|UNID",
+    "Panfletos|UNID",
+    "Papel Fotográfico Glossy para Impressão de Laudos|PCT",
+    "Papel Sulfite A4 Branco 75g|PCT",
+    "Ribbon para Impressora de Código de Barras|UNID",
+    "Rolo de Etiquetas Adesivas Laboratoriais|UNID",
+    "Selo de Qualidade|UNID",
+    "Tintas para Impressora Tanque (Séries 544 / 664)|UNID"
+  ]
+};
+
+/* ===== UTILITÁRIOS ===== */
+const $ = (id) => document.getElementById(id);
+
+function criar(tag, atributos, ...filhos) {
+  const no = document.createElement(tag);
+  Object.entries(atributos || {}).forEach(([chave, valor]) => {
+    if (chave === "texto") no.textContent = valor;
+    else no.setAttribute(chave, valor);
+  });
+  filhos.forEach((filho) => no.append(filho));
+  return no;
+}
+
+const normalizar = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+
+function paraQuantidade(valor) {
+  const n = parseInt(String(valor).replace(/\D/g, ""), 10);
+  return Number.isFinite(n) ? Math.min(n, 99999) : 0;
+}
+
+function hojeISO() { // data de hoje no Ceará
+  const p = {};
+  new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Fortaleza", year: "numeric", month: "2-digit", day: "2-digit" })
+    .formatToParts(new Date()).forEach((parte) => { p[parte.type] = parte.value; });
+  return `${p.year}-${p.month}-${p.day}`;
+}
+
+const dataBR = (iso) => (iso ? iso.split("-").reverse().join("/") : "");
+
+function somenteDigitos(input) {
+  input.addEventListener("beforeinput", (e) => {
+    if (e.data && /\D/.test(e.data)) e.preventDefault();
+  });
+}
+
+/* ===== ITENS ===== */
+const itens = [];
+const grupos = new Map();
+
+function criarGrupo(categoria) {
+  const resumo = criar("small");
+  const grade = criar("div", { class: "itens" });
+  const secao = criar("div", { class: "categoria" },
+    criar("h3", {}, criar("span", { texto: categoria }), resumo), grade);
+  $("catalogo").append(secao);
+  $("filtroCategoria").append(criar("option", { texto: categoria, value: categoria }));
+  grupos.set(categoria, { secao, grade, resumo });
+}
+
+function criarControle(item) {
+  const menos = criar("button", { type: "button", texto: "−", "aria-label": `Diminuir ${item.nome}` });
+  const mais = criar("button", { type: "button", texto: "+", "aria-label": `Aumentar ${item.nome}` });
+  const input = criar("input", {
+    type: "text", inputmode: "numeric", maxlength: "5", placeholder: "0",
+    autocomplete: "off", "aria-label": `Quantidade de ${item.nome}`
+  });
+  input.value = item.qtd || "";
+  somenteDigitos(input);
+  menos.addEventListener("click", () => { definirQuantidade(item, item.qtd - 1); aplicarFiltros(); });
+  mais.addEventListener("click", () => { definirQuantidade(item, item.qtd + 1); aplicarFiltros(); });
+  input.addEventListener("input", () => definirQuantidade(item, input.value, input));
+  // Só remove da tela quando a pessoa termina de digitar.
+  input.addEventListener("change", () => { definirQuantidade(item, input.value); aplicarFiltros(); });
+  return { caixa: criar("div", { class: "qtd" }, menos, input, mais), input };
+}
+
+function adicionarItem(nome, unidade, categoria) {
+  if (!grupos.has(categoria)) criarGrupo(categoria);
+  const item = { nome, unidade, categoria, qtd: 0, busca: normalizar(nome), linha: null };
+  const controle = criarControle(item);
+  item.inputCard = controle.input;
+  item.card = criar("div", { class: "item" },
+    criar("div", { class: "nome" },
+      criar("span", { texto: nome }),
+      criar("small", {}, `Unidade: ${unidade}`, criar("span", { class: "selo", texto: "Selecionado" }))),
+    controle.caixa);
+  grupos.get(categoria).grade.append(item.card);
+  itens.push(item);
+  return item;
+}
+
+function criarLinha(item) {
+  const controle = criarControle(item);
+  const remover = criar("button", { type: "button", texto: "Remover", "aria-label": `Remover ${item.nome}` });
+  remover.addEventListener("click", () => { definirQuantidade(item, 0); aplicarFiltros(); });
+  const no = criar("li", { class: "linha" },
+    criar("div", { class: "nome" },
+      criar("strong", { texto: item.nome }),
+      criar("small", { texto: `Unidade: ${item.unidade}` })),
+    controle.caixa, remover);
+  item.linha = { no, input: controle.input };
+  $("listaSelecionados").append(no);
+}
+
+/* origem = campo em que a pessoa está digitando (não é sobrescrito) */
+function definirQuantidade(item, valor, origem) {
+  item.qtd = Math.max(0, typeof valor === "number" ? Math.min(valor, 99999) : paraQuantidade(valor));
+  if (origem !== item.inputCard) item.inputCard.value = item.qtd || "";
+  item.card.classList.toggle("selecionado", item.qtd > 0);
+
+  if (item.qtd > 0) {
+    if (!item.linha) criarLinha(item);
+    if (origem !== item.linha.input) item.linha.input.value = item.qtd;
+  } else if (item.linha && origem !== item.linha.input) {
+    item.linha.no.remove();
+    item.linha = null;
+  }
+  if (item.qtd > 0) mostrarErro("itens", false);
+  atualizarContadores();
+}
+
+function atualizarContadores() {
+  const total = itens.filter((i) => i.qtd > 0).length;
+  const frase = total === 0 ? "Nenhum item selecionado"
+    : total === 1 ? "1 item selecionado" : `${total} itens selecionados`;
+  $("contador").textContent = frase;
+  $("nadaSelecionado").hidden = total > 0;
+  grupos.forEach((grupo, categoria) => {
+    const n = itens.filter((i) => i.categoria === categoria && i.qtd > 0).length;
+    grupo.resumo.textContent = n === 0 ? "" : n === 1 ? "1 selecionado" : `${n} selecionados`;
+  });
+}
+
+function aplicarFiltros() {
+  const termos = normalizar($("busca").value).split(/\s+/).filter(Boolean);
+  const categoria = $("filtroCategoria").value;
+  const soSelecionados = $("soSelecionados").checked;
+  const comVisiveis = new Set();
+  itens.forEach((item) => {
+    const visivel = (!categoria || item.categoria === categoria)
+      && termos.every((t) => item.busca.includes(t))
+      && (!soSelecionados || item.qtd > 0);
+    item.card.hidden = !visivel;
+    if (visivel) comVisiveis.add(item.categoria);
+  });
+  grupos.forEach((grupo, nome) => { grupo.secao.hidden = !comVisiveis.has(nome); });
+  $("semResultados").hidden = comVisiveis.size > 0;
+}
+
+/* ===== CALENDÁRIO DE PEDIDOS ===== */
+const numeroDoDia = (iso) => Date.parse(`${iso}T00:00:00Z`) / 86400000;
+const isoDoDia = (dia) => new Date(dia * 86400000).toISOString().slice(0, 10);
+const diaDaSemana = (dia) => new Date(dia * 86400000).getUTCDay();
+const NOMES_DIAS = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
+const dataComDia = (dia) => `${NOMES_DIAS[diaDaSemana(dia)]}, ${dataBR(isoDoDia(dia))}`;
+
+function ehDiaUtil(dia) {
+  const iso = isoDoDia(dia);
+  return ![0, 6].includes(diaDaSemana(dia))
+    && !FERIADOS_ANUAIS.includes(iso.slice(5)) && !FERIADOS_DATAS.includes(iso);
+}
+
+function ajustarParaDiaUtil(dia) {
+  while (!ehDiaUtil(dia)) dia++;
+  return dia;
+}
+
+/* Hoje ou a próxima data da unidade. Se cair em feriado, passa ao dia útil seguinte. */
+function proximaDataDePedido(clinica, hoje) {
+  const base = numeroDoDia(INICIO_CICLO) + AGENDA[clinica];
+  let volta = Math.floor((hoje - base) / DIAS_CICLO) - 1;
+  let data;
+  do {
+    data = ajustarParaDiaUtil(base + volta * DIAS_CICLO);
+    volta++;
+  } while (data < hoje);
+  return data;
+}
+
+function dataDeEntrega(dia) {
+  for (let i = 0; i < PRAZO_ENTREGA_DIAS_UTEIS; i++) dia = ajustarParaDiaUtil(dia + 1);
+  return dia;
+}
+
+/* null = unidade fora do calendário */
+function consultarAgenda(clinica) {
+  if (!Object.prototype.hasOwnProperty.call(AGENDA, clinica)) return null;
+  const hoje = numeroDoDia(hojeISO());
+  const proxima = proximaDataDePedido(clinica, hoje);
+  return { liberado: proxima === hoje, proxima, entrega: dataDeEntrega(proxima) };
+}
+
+function mensagemBloqueio(agenda) {
+  if (!agenda) return "Esta unidade não está no calendário de pedidos. Fale com o responsável pelo estoque.";
+  return `Hoje não é dia de pedido desta unidade. Próxima data: ${dataComDia(agenda.proxima)}.`;
+}
+
+function atualizarAgenda() {
+  $("data").value = hojeISO();
+  const valor = $("clinica").value;
+  const agenda = consultarAgenda(valor);
+  const liberado = Boolean(agenda && agenda.liberado);
+  $("entrega").value = liberado ? dataBR(isoDoDia(agenda.entrega)) : "";
+  const aviso = $("agendaStatus");
+  aviso.hidden = !valor;
+  aviso.classList.toggle("liberado", liberado);
+  aviso.classList.toggle("bloqueado", !liberado);
+  aviso.textContent = liberado
+    ? `Hoje é dia de pedido desta unidade. Entrega prevista até ${dataComDia(agenda.entrega)}.`
+    : mensagemBloqueio(agenda);
+
+  const linha = (tag, textos) => criar("tr", {}, ...textos.map((texto) => criar(tag, { texto })));
+  const hoje = numeroDoDia(hojeISO());
+  $("calendario").replaceChildren(
+    linha("th", ["Unidade", "Próxima data de pedido"]),
+    ...Object.keys(AGENDA)
+      .map((clinica) => [clinica, proximaDataDePedido(clinica, hoje)])
+      .sort((a, b) => a[1] - b[1])
+      .map(([clinica, dia]) => linha("td", [clinica, dia === hoje ? `Hoje (${dataBR(isoDoDia(dia))})` : dataComDia(dia)])));
+}
+
+/* ===== PEDIDO ===== */
+function coletarPedido() {
+  atualizarAgenda();
+  return {
+    solicitante: $("solicitante").value.trim(),
+    clinica: $("clinica").value,
+    data: dataBR($("data").value),
+    dataEntrega: $("entrega").value,
+    observacoes: $("observacoes").value.trim(),
+    itens: itens.filter((i) => i.qtd > 0).map((i) => ({ nome: i.nome, quantidade: i.qtd, unidade: i.unidade }))
+  };
+}
+
+function mostrarErro(campo, visivel) {
+  document.querySelector(`[data-erro="${campo}"]`).hidden = !visivel;
+  const input = $(campo);
+  if (input) input.setAttribute("aria-invalid", String(visivel));
+}
+
+function validar() {
+  const falhas = {
+    solicitante: !$("solicitante").value.trim(),
+    clinica: !$("clinica").value,
+    codigo: !$("codigo").value.trim(),
+    itens: !itens.some((i) => i.qtd > 0)
+  };
+  Object.entries(falhas).forEach(([campo, falhou]) => mostrarErro(campo, falhou));
+  const primeira = Object.keys(falhas).find((campo) => falhas[campo]);
+  if (!primeira) return true;
+  const alvo = $(primeira) || $("busca");
+  alvo.scrollIntoView({ block: "center" });
+  alvo.focus({ preventScroll: true });
+  return false;
+}
+
+const assunto = (p) => `Pedido de Estoque - ${p.clinica || "Unidade"} (${p.data})`;
+const listaItens = (p) => p.itens.map((i) => `- ${i.nome}: ${i.quantidade} ${i.unidade}`).join("\n");
+
+function textoResumo(p) {
+  return [
+    "Pedido de Estoque - Instituto Vida",
+    `Solicitante: ${p.solicitante || "(não informado)"}`,
+    `Clínica / Unidade: ${p.clinica || "(não informada)"}`,
+    `Data do Pedido: ${p.data || "(não informada)"}`,
+    p.dataEntrega ? `Entrega prevista até: ${p.dataEntrega}` : null,
+    p.observacoes ? `Observações: ${p.observacoes}` : null,
+    "",
+    `Itens solicitados (${p.itens.length}):`,
+    listaItens(p)
+  ].filter((linha) => linha !== null).join("\n");
+}
+
+/* ===== AVISOS ===== */
+function avisar(titulo, mensagem, botoes = [{ rotulo: "OK", valor: "ok", primario: true }]) {
+  const janela = $("dlgAviso");
+  if (janela.open) janela.close();
+  $("avisoTitulo").textContent = titulo;
+  $("avisoTexto").textContent = mensagem;
+  return new Promise((resolver) => {
+    $("avisoAcoes").replaceChildren(...botoes.map((b) => {
+      const botao = criar("button", { type: "button", texto: b.rotulo });
+      if (b.primario) botao.className = "primario";
+      // Responde no próprio clique: o evento "close" do dialog chega atrasado
+      // e poderia ser entregue à janela seguinte.
+      botao.addEventListener("click", () => { janela.close(); resolver(b.valor); });
+      return botao;
+    }));
+    janela.oncancel = () => resolver(null); // tecla Esc
+    janela.showModal();
+  });
+}
+
+async function copiarTexto(texto) {
+  try {
+    await navigator.clipboard.writeText(texto);
+    return true;
+  } catch (e) {
+    const area = criar("textarea");
+    area.value = texto;
+    document.body.append(area);
+    area.select();
+    const copiou = document.execCommand("copy");
+    area.remove();
+    return copiou;
+  }
+}
+
+function exigirItens() {
+  if (itens.some((i) => i.qtd > 0)) return true;
+  avisar("Nenhum item selecionado", "Informe a quantidade de pelo menos um item.");
+  return false;
+}
+
+async function copiarResumo() {
+  if (!exigirItens()) return;
+  const texto = textoResumo(coletarPedido());
+  if (await copiarTexto(texto)) {
+    await avisar("Resumo copiado", "Cole no WhatsApp ou no e-mail.");
+  } else {
+    await avisar("Não foi possível copiar", `Selecione e copie o texto abaixo:\n\n${texto}`);
+  }
+}
+
+/* ===== ENVIO ===== */
+const urlValida = (u) => /^https:\/\/script\.google\.com\/\S+\/exec$/.test(u);
+
+function lerUrlSalva() {
+  try { return localStorage.getItem(CHAVE_URL) || ""; } catch (e) { return ""; }
+}
+
+function urlAtual() {
+  const url = (lerUrlSalva() || GOOGLE_SCRIPT_URL).trim();
+  return urlValida(url) ? url : "";
+}
+
+let enviando = false;
+let ultimoEnviado = "";
+
+async function enviarPedido() {
+  if (enviando || !validar()) return;
+  const pedido = coletarPedido();
+  const agenda = consultarAgenda($("clinica").value);
+  if (!agenda || !agenda.liberado) {
+    await avisar("Pedido não liberado",
+      `${mensagemBloqueio(agenda)}\n\nPara guardar a lista, use “Copiar resumo” ou “Baixar CSV”: ela se perde ao fechar a página.`);
+    return;
+  }
+  const url = urlAtual();
+  if (!url) { await oferecerAlternativa(pedido); return; }
+
+  // O código vai só para o script: fica fora do resumo, do CSV e da impressão.
+  const corpo = JSON.stringify({ ...pedido, codigo: $("codigo").value.trim() });
+  if (corpo === ultimoEnviado) {
+    await avisar("Pedido já enviado", "Este pedido já foi enviado. A unidade só pede de novo na próxima data.");
+    return;
+  }
+
+  enviando = true;
+  $("btnEnviar").disabled = true;
+  $("btnEnviar").textContent = "Enviando…";
+  const cancelamento = new AbortController();
+  const prazo = setTimeout(() => cancelamento.abort(), 60000);
+  let retorno = null;
+  try {
+    const resposta = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: corpo,
+      signal: cancelamento.signal
+    });
+    if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+    retorno = await resposta.json();
+  } catch (erro) {
+    console.error(erro);
+  } finally {
+    clearTimeout(prazo);
+    enviando = false;
+    $("btnEnviar").disabled = false;
+    $("btnEnviar").textContent = "Enviar Pedido";
+  }
+
+  const copiar = [{ rotulo: "Copiar resumo", valor: "copiar" }, { rotulo: "Fechar", valor: "fechar", primario: true }];
+
+  if (retorno && retorno.status === "erro") {
+    const escolha = await avisar("O pedido NÃO foi registrado",
+      `${retorno.mensagem || "O sistema recusou o pedido."}\n\nSeus itens continuam na tela.`, copiar);
+    if (escolha === "copiar") await copiarResumo();
+    return;
+  }
+  if (!retorno || retorno.status !== "ok") {
+    const escolha = await avisar("Não foi possível confirmar o envio",
+      "Verifique sua internet e tente de novo. Se o pedido já tiver chegado, o sistema avisa e não duplica. Na dúvida, fale com o responsável pelo estoque.", copiar);
+    if (escolha === "copiar") await copiarResumo();
+    return;
+  }
+
+  ultimoEnviado = corpo;
+  const semEmail = retorno.emailEnviado === false;
+  const escolha = await avisar(
+    semEmail ? "Pedido registrado, mas sem e-mail" : "Pedido enviado",
+    semEmail
+      ? "O pedido foi gravado na planilha, mas o e-mail não saiu. Não reenvie: copie o resumo e avise o responsável pelo estoque."
+      : `O pedido foi gravado na planilha e enviado por e-mail.\nEntrega prevista até ${retorno.entregaPrevista || pedido.dataEntrega}.`,
+    [
+      { rotulo: "Copiar resumo", valor: "copiar" },
+      { rotulo: "Imprimir / PDF", valor: "imprimir" },
+      { rotulo: "Novo pedido", valor: "novo" },
+      { rotulo: "Fechar", valor: "fechar", primario: true }
+    ]);
+  if (escolha === "copiar") await copiarResumo();
+  if (escolha === "imprimir") imprimir();
+  if (escolha === "novo") limparFormulario();
+}
+
+/* Alternativas quando a URL do Apps Script ainda não foi configurada. */
+async function oferecerAlternativa(pedido) {
+  const escolha = await avisar("Envio automático não configurado",
+    `O pedido não será gravado na planilha.\n\nVocê pode enviá-lo para ${EMAIL_DESTINO}:\n• pelo seu programa de e-mail; ou\n• pelo FormSubmit, um serviço externo que recebe os dados do pedido e os repassa por e-mail.`,
+    [
+      { rotulo: "Cancelar", valor: "cancelar" },
+      { rotulo: "FormSubmit", valor: "formsubmit" },
+      { rotulo: "Abrir meu e-mail", valor: "mailto", primario: true }
+    ]);
+  if (escolha === "mailto") await enviarPorEmail(pedido);
+  if (escolha === "formsubmit") await enviarPorFormSubmit(pedido);
+}
+
+async function enviarPorEmail(pedido) {
+  const montar = (corpo) =>
+    `mailto:${EMAIL_DESTINO}?subject=${encodeURIComponent(assunto(pedido))}&body=${encodeURIComponent(corpo)}`;
+  let link = montar(textoResumo(pedido));
+  if (link.length > 1900) {
+    // Links mailto longos são cortados por muitos programas.
+    const copiou = await copiarTexto(textoResumo(pedido));
+    if (!copiou) {
+      await avisar("Pedido grande demais", "Use “Baixar CSV” e anexe o arquivo ao e-mail.");
+      return;
+    }
+    await avisar("Resumo copiado", "O pedido é grande. Depois de tocar em OK, cole o resumo no corpo do e-mail.");
+    link = montar("Cole aqui o resumo do pedido.");
+  }
+  window.location.href = link;
+}
+
+async function enviarPorFormSubmit(pedido) {
+  try {
+    const resposta = await fetch(`https://formsubmit.co/ajax/${EMAIL_DESTINO}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        _subject: assunto(pedido),
+        "Solicitante": pedido.solicitante,
+        "Clínica / Unidade": pedido.clinica,
+        "Data do Pedido": pedido.data,
+        "Entrega prevista até": pedido.dataEntrega,
+        "Observações": pedido.observacoes || "-",
+        "Itens solicitados": listaItens(pedido)
+      })
+    });
+    const retorno = await resposta.json();
+    if (!resposta.ok || String(retorno.success) !== "true") throw new Error(retorno.message || `HTTP ${resposta.status}`);
+    await avisar("Enviado pelo FormSubmit", "O pedido foi enviado por e-mail. Ele não foi gravado na planilha.");
+  } catch (erro) {
+    await avisar("O FormSubmit não confirmou o envio",
+      `${erro.message}\n\nNo primeiro uso, o FormSubmit manda um e-mail de ativação para ${EMAIL_DESTINO}.`);
+  }
+}
+
+/* ===== CSV, IMPRESSÃO E LIMPEZA ===== */
+function baixarCsv() {
+  if (!exigirItens()) return;
+  const p = coletarPedido();
+  const celula = (valor) => {
+    let s = String(valor);
+    if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`; // impede que o texto vire fórmula
+    return `"${s.replace(/"/g, '""')}"`;
+  };
+  const linhas = [
+    ["Data do Pedido", "Solicitante", "Clínica / Unidade", "Item Solicitado", "Quantidade", "Unidade de Medida", "Observações", "Data Prevista de Entrega"],
+    ...p.itens.map((i) => [p.data, p.solicitante, p.clinica, i.nome, i.quantidade, i.unidade, p.observacoes, p.dataEntrega])
+  ];
+  const conteudo = "﻿" + linhas.map((l) => l.map(celula).join(";")).join("\r\n");
+  const link = criar("a", {
+    href: URL.createObjectURL(new Blob([conteudo], { type: "text/csv;charset=utf-8" })),
+    download: `pedido-estoque-${$("data").value || hojeISO()}.csv`
+  });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+function montarImpressao() {
+  const p = coletarPedido();
+  const linha = (tag, valores) => criar("tr", {}, ...valores.map((v) => criar(tag, { texto: v })));
+  const tabela = criar("table", {},
+    criar("thead", {}, linha("th", ["Item", "Quantidade", "Unidade"])),
+    criar("tbody", {}, ...p.itens.map((i) => linha("td", [i.nome, i.quantidade, i.unidade]))));
+  $("impressao").replaceChildren(
+    criar("h2", { texto: "Pedido de Estoque - Instituto Vida" }),
+    criar("p", { texto: `Solicitante: ${p.solicitante}` }),
+    criar("p", { texto: `Clínica / Unidade: ${p.clinica}` }),
+    criar("p", { texto: `Data do Pedido: ${p.data}` }),
+    criar("p", { texto: `Entrega prevista até: ${p.dataEntrega || "-"}` }),
+    criar("p", { texto: `Observações: ${p.observacoes || "-"}` }),
+    tabela);
+}
+
+function imprimir() {
+  if (!exigirItens()) return;
+  montarImpressao();
+  window.print();
+}
+
+function limparFormulario() {
+  ["solicitante", "clinica", "codigo", "observacoes", "busca", "filtroCategoria"].forEach((id) => { $(id).value = ""; });
+  $("soSelecionados").checked = false;
+  atualizarAgenda();
+  itens.forEach((item) => definirQuantidade(item, 0));
+  // Itens extras pertencem apenas ao pedido atual.
+  for (let i = itens.length - 1; i >= 0; i--) {
+    if (itens[i].categoria === CATEGORIA_EXTRA) { itens[i].card.remove(); itens.splice(i, 1); }
+  }
+  const extras = grupos.get(CATEGORIA_EXTRA);
+  if (extras) {
+    extras.secao.remove();
+    grupos.delete(CATEGORIA_EXTRA);
+    $("filtroCategoria").querySelector(`option[value="${CATEGORIA_EXTRA}"]`).remove();
+  }
+  ["solicitante", "clinica", "codigo", "itens"].forEach((campo) => mostrarErro(campo, false));
+  atualizarContadores();
+  aplicarFiltros();
+  window.scrollTo(0, 0);
+}
+
+/* ===== INICIALIZAÇÃO ===== */
+Object.entries(CATALOGO).forEach(([categoria, lista]) => {
+  lista.forEach((texto) => {
+    const [nome, unidade] = texto.split("|");
+    adicionarItem(nome, unidade, categoria);
+  });
+});
+$("clinica").append(...Object.keys(AGENDA).map((nome) => criar("option", { texto: nome, value: nome })));
+atualizarAgenda();
+document.addEventListener("visibilitychange", atualizarAgenda); // página aberta de um dia para o outro
+atualizarContadores();
+aplicarFiltros();
+$("avisoConfig").hidden = Boolean(urlAtual());
+
+$("busca").addEventListener("input", aplicarFiltros);
+$("filtroCategoria").addEventListener("change", aplicarFiltros);
+$("soSelecionados").addEventListener("change", aplicarFiltros);
+
+$("clinica").addEventListener("change", () => {
+  mostrarErro("clinica", false);
+  atualizarAgenda();
+});
+["solicitante", "codigo"].forEach((id) => $(id).addEventListener("input", () => mostrarErro(id, false)));
+
+$("btnEnviar").addEventListener("click", enviarPedido);
+$("btnCopiar").addEventListener("click", copiarResumo);
+$("btnCsv").addEventListener("click", baixarCsv);
+$("btnImprimir").addEventListener("click", imprimir);
+window.addEventListener("beforeprint", montarImpressao);
+$("btnLimpar").addEventListener("click", async () => {
+  const escolha = await avisar("Limpar formulário?", "Todos os dados e itens selecionados serão apagados.",
+    [{ rotulo: "Cancelar", valor: "nao" }, { rotulo: "Limpar", valor: "sim", primario: true }]);
+  if (escolha === "sim") limparFormulario();
+});
+
+/* Item extra */
+somenteDigitos($("extraQtd"));
+$("btnExtra").addEventListener("click", () => {
+  $("formExtra").reset();
+  $("extraErro").hidden = true;
+  $("dlgExtra").showModal();
+});
+$("extraCancelar").addEventListener("click", () => $("dlgExtra").close());
+$("formExtra").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const nome = $("extraNome").value.trim().replace(/\s+/g, " ");
+  const unidade = $("extraUnidade").value;
+  const qtd = paraQuantidade($("extraQtd").value);
+  if (!nome || qtd < 1) { $("extraErro").hidden = false; return; }
+  const existente = itens.find((i) => i.busca === normalizar(nome) && i.unidade === unidade);
+  const item = existente || adicionarItem(nome, unidade, CATEGORIA_EXTRA);
+  definirQuantidade(item, item.qtd + qtd);
+  aplicarFiltros();
+  $("dlgExtra").close();
+});
+
+/* Configuração da URL */
+$("btnConfig").addEventListener("click", () => {
+  $("configUrl").value = lerUrlSalva();
+  $("configErro").hidden = true;
+  $("dlgConfig").showModal();
+});
+$("configFechar").addEventListener("click", () => $("dlgConfig").close());
+function gravarUrl(url) {
+  try {
+    if (url) localStorage.setItem(CHAVE_URL, url);
+    else localStorage.removeItem(CHAVE_URL);
+  } catch (e) {
+    $("configErro").textContent = "Este navegador não permitiu salvar.";
+    $("configErro").hidden = false;
+    return;
+  }
+  $("avisoConfig").hidden = Boolean(urlAtual());
+  $("dlgConfig").close();
+}
+$("configRemover").addEventListener("click", () => gravarUrl(""));
+$("formConfig").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const url = $("configUrl").value.trim();
+  if (!urlValida(url)) {
+    $("configErro").textContent = "A URL deve começar com https://script.google.com/ e terminar com /exec.";
+    $("configErro").hidden = false;
+    return;
+  }
+  gravarUrl(url);
+});
+</script>
+</body>
+</html>
