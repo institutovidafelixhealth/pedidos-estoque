@@ -163,11 +163,6 @@
         <small class="erro" data-erro="clinica" hidden>Selecione a unidade.</small>
       </div>
       <div class="campo">
-        <label for="codigo">Código de acesso da unidade *</label>
-        <input type="text" id="codigo" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false">
-        <small class="erro" data-erro="codigo" hidden>Informe o código da unidade.</small>
-      </div>
-      <div class="campo">
         <label for="data">Data do pedido (hoje)</label>
         <input type="date" id="data" readonly>
       </div>
@@ -735,7 +730,6 @@ function validar() {
   const falhas = {
     solicitante: !$("solicitante").value.trim(),
     clinica: !$("clinica").value,
-    codigo: !$("codigo").value.trim(),
     itens: !itens.some((i) => i.qtd > 0)
   };
   Object.entries(falhas).forEach(([campo, falhou]) => mostrarErro(campo, falhou));
@@ -842,8 +836,7 @@ async function enviarPedido() {
   const url = urlAtual();
   if (!url) { await oferecerAlternativa(pedido); return; }
 
-  // O código vai só para o script: fica fora do resumo, do CSV e da impressão.
-  const corpo = JSON.stringify({ ...pedido, codigo: $("codigo").value.trim() });
+  const corpo = JSON.stringify(pedido);
   if (corpo === ultimoEnviado) {
     await avisar("Pedido já enviado", "Este pedido já foi enviado. A unidade só pede de novo na próxima data.");
     return;
@@ -1007,7 +1000,7 @@ function imprimir() {
 }
 
 function limparFormulario() {
-  ["solicitante", "clinica", "codigo", "observacoes", "busca", "filtroCategoria"].forEach((id) => { $(id).value = ""; });
+  ["solicitante", "clinica", "observacoes", "busca", "filtroCategoria"].forEach((id) => { $(id).value = ""; });
   $("soSelecionados").checked = false;
   atualizarAgenda();
   itens.forEach((item) => definirQuantidade(item, 0));
@@ -1021,7 +1014,7 @@ function limparFormulario() {
     grupos.delete(CATEGORIA_EXTRA);
     $("filtroCategoria").querySelector(`option[value="${CATEGORIA_EXTRA}"]`).remove();
   }
-  ["solicitante", "clinica", "codigo", "itens"].forEach((campo) => mostrarErro(campo, false));
+  ["solicitante", "clinica", "itens"].forEach((campo) => mostrarErro(campo, false));
   atualizarContadores();
   aplicarFiltros();
   window.scrollTo(0, 0);
@@ -1049,7 +1042,7 @@ $("clinica").addEventListener("change", () => {
   mostrarErro("clinica", false);
   atualizarAgenda();
 });
-["solicitante", "codigo"].forEach((id) => $(id).addEventListener("input", () => mostrarErro(id, false)));
+["solicitante"].forEach((id) => $(id).addEventListener("input", () => mostrarErro(id, false)));
 
 $("btnEnviar").addEventListener("click", enviarPedido);
 $("btnCopiar").addEventListener("click", copiarResumo);
